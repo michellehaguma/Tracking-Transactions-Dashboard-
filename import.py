@@ -5,11 +5,9 @@ import pandas as pd
 import re
 from sqlalchemy import create_engine
 
-# Connection string including your database password
-db_uri = 'postgresql://hmichelle:wLHqFI63xXj9b@127.0.0.1:5432/momo_dump'
+db_uri = 'postgresql://hmichelle:"yourpassword"@127.0.0.1:5432/momo_dump'
 engine = create_engine(db_uri)
 
-# Adjust path pattern if your files are in a specific subfolder (e.g., './incoming_data/*.gz')
 file_pattern = './incoming_Data/*.gz'
 files = glob.glob(file_pattern)
 
@@ -35,7 +33,6 @@ df = pd.DataFrame(data)
 if df.empty:
     print("No files found matching the pattern in this directory!")
 else:
-    # Automatically extract historical dates and times from the filenames
     def extract_timestamp_from_filename(filename):
         match = re.search(r'(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})', filename)
         if match:

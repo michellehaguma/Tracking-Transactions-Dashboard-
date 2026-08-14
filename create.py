@@ -4,11 +4,11 @@ from datetime import datetime
 from sqlalchemy import create_engine, text
 
 # Database connection string including your password
-db_uri = 'postgresql://hmichelle:wLHqFI63xXj9b@127.0.0.1:5432/momo_dump'
+db_uri = 'postgresql://hmichelle:"yourpassword"@127.0.0.1:5432/momo_dump'
 engine = create_engine(db_uri)
 
-print("🚀 Starting direct-to-database live stream generator...")
-print("Inserting new records into PostgreSQL... Press Ctrl+C to stop.")
+print("Starting direct-to-database live stream generator...")
+print("Inserting new records into PostgreSQL")
 
 try:
     while True:
@@ -37,9 +37,7 @@ try:
             
         print(f"[{file_time}] Ingested -> {file_name} ({row_count:,} rows)", flush=True)
 
-        # Wait 10 minutes (600 seconds). 
-        # (Change to 10 or 15 seconds if you want to test and watch your dashboard update immediately!)
-        time.sleep(30)
+         time.sleep(30)
 
 except KeyboardInterrupt:
-    print("\n🛑 Direct database stream stopped.")
+    print(" Direct database stream stopped.")

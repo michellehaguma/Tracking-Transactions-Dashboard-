@@ -4,7 +4,7 @@ import pandas as pd
 from sqlalchemy import create_engine
 import alert  # This imports your alert.py script!
 
-db_uri = 'postgresql://hmichelle:wLHqFI63xXj9b@127.0.0.1:5432/momo_dump'
+db_uri = 'postgresql://hmichelle:"yourpassword"@127.0.0.1:5432/momo_dump'
 engine = create_engine(db_uri)
 
 def check_pipeline():
@@ -32,8 +32,6 @@ def check_pipeline():
             if minutes_since_last_file > 60:
                 subject = "SLA Warning: BNR Momo Pipeline Stalled"
                 message = f"Warning! No files have arrived in the last {minutes_since_last_file:.1f} minutes.\nLast recorded file was at: {latest_timestamp}"
-                
-                # Call the function from your alert.py file
                 alert.send_alert(subject, message)
                 
     except Exception as e:
@@ -43,4 +41,4 @@ if __name__ == "__main__":
     print("Starting Pipeline Watch...")
     while True:
         check_pipeline()
-        time.sleep(600)  # Sleep for 10 minutes (600 seconds) before checking again
+        time.sleep(600)

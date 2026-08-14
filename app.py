@@ -118,7 +118,6 @@ def load_data():
 
 df_files = load_data()
 
-# Improved Chart Theme Function
 def apply_chart_theme(fig, x_title, y_title):
     fig.update_layout(
         plot_bgcolor="rgba(0,0,0,0)",
@@ -196,7 +195,6 @@ if view == "Ingestion Dashboard":
         rate = len(df_filtered) / hours_span
         behavior_text = f"~{rate:.1f} files / hr"
 
-    # KPI Layout (Now 5 columns)
     k1, k2, k3, k4, k5 = st.columns(5)
     with k1:
         st.markdown(f"""
@@ -248,7 +246,6 @@ if view == "Ingestion Dashboard":
     with col_toggle:
         chart_metric = st.radio("Toggle Metric:", ["Files Received", "Rows Ingested"], horizontal=True, label_visibility="collapsed")
 
-    # Helper function for dynamic aggregation
     def get_aggregated_data(df, time_col, metric):
         if df.empty:
             return pd.DataFrame(columns=['Time_Unit', 'Value'])
@@ -318,7 +315,7 @@ elif view == "Alert Tracking":
     
     log_file = "/home/hmichelle/projects/alert_logs.csv"
     
-    # Check if the log file exists using the hardcoded absolute path
+    # Check if the log file exists
     if os.path.exists(log_file):
         # Load the logs
         df_alerts = pd.read_csv(log_file)
@@ -327,7 +324,7 @@ elif view == "Alert Tracking":
         total_alerts = len(df_alerts)
         last_alert_time = df_alerts['Timestamp'].max() if not df_alerts.empty else "N/A"
         
-        # Display 2 KPI cards using your existing CSS classes
+        # Display 2 KPI cards using existing CSS classes
         a1, a2 = st.columns(2)
         with a1:
             st.markdown(f"""
@@ -349,14 +346,12 @@ elif view == "Alert Tracking":
         st.write("---")
         st.markdown("<h4 style='color: #3D1E07;'>Recent Alert History</h4>", unsafe_allow_html=True)
         
-        # Clean up the dataframe for display (sort newest first)
         df_alerts['Timestamp'] = pd.to_datetime(df_alerts['Timestamp'])
         df_alerts = df_alerts.sort_values(by="Timestamp", ascending=False).reset_index(drop=True)
         
-        # Keep only the first 3 columns
         df_table = df_alerts[['Timestamp', 'Target Email', 'Subject']]
         
-        # Display as a beautiful interactive table
+        # Display as a interactive table
         st.dataframe(
             df_table, 
             use_container_width=True, 
@@ -369,8 +364,7 @@ elif view == "Alert Tracking":
         )
         
         st.write("---")
-        
-        # --- NEW ALERT LINE CHART CONTROLS ---
+
         c_alert_title, c_alert_toggle = st.columns([1, 1])
         with c_alert_title:
             st.markdown("<h4 style='color: #3D1E07; margin-top: 0px;'>Alerts Over Time</h4>", unsafe_allow_html=True)
@@ -397,11 +391,10 @@ elif view == "Alert Tracking":
             else:
                 a_start = a_end = selected_alert_range
         else:
-            # "All Time" mode: grabs the absolute earliest and latest dates in the alert history
+        
             a_start = df_alerts_chart['Timestamp'].min().date() if not df_alerts_chart.empty else datetime.today().date()
             a_end = df_alerts_chart['Timestamp'].max().date() if not df_alerts_chart.empty else datetime.today().date()
             
-        # Filter the alert dataframe by the resolved dates
         mask = (df_alerts_chart['Timestamp'].dt.date >= a_start) & (df_alerts_chart['Timestamp'].dt.date <= a_end)
         df_alerts_chart = df_alerts_chart.loc[mask]
 
@@ -409,13 +402,11 @@ elif view == "Alert Tracking":
         df_alerts_chart['Date'] = df_alerts_chart['Timestamp'].dt.date
         alert_counts = df_alerts_chart.groupby('Date').size().reset_index(name='Alerts Triggered')
         
-        # Fill in empty days with 0 so the line chart connects the dates correctly
         if a_start and a_end and a_start <= a_end:
             full_date_range = pd.date_range(start=a_start, end=a_end).date
             df_full_dates = pd.DataFrame({'Date': full_date_range})
             alert_counts = pd.merge(df_full_dates, alert_counts, on='Date', how='left').fillna({'Alerts Triggered': 0})
         
-        # Render the Line Chart
         fig_alerts = px.line(alert_counts, x='Date', y='Alerts Triggered', color_discrete_sequence=["#8B2222"], markers=True)
         fig_alerts.update_traces(hovertemplate="<b>Date:</b> %{x}<br><b>Alerts Triggered:</b> %{y}<extra></extra>", line=dict(width=3), marker=dict(size=8))
         fig_alerts.update_xaxes(type='category') 

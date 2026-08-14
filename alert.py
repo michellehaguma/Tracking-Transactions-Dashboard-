@@ -6,7 +6,7 @@ from datetime import datetime
 
 TARGET_EMAIL = "targetemail@gmail.com"
 
-# SMTP setup details
+# setup details
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
 SENDER_EMAIL = "your_email"
@@ -25,8 +25,6 @@ def send_alert(subject, message):
         server.send_message(msg)
         server.quit()
         print(f"Alert successfully sent to {TARGET_EMAIL}")
-        
-        # --- HARDCODED ABSOLUTE PATH ---
         log_file = "/home/hmichelle/projects/alert_logs.csv"
         file_exists = os.path.isfile(log_file)
         
@@ -36,7 +34,6 @@ def send_alert(subject, message):
             if not file_exists:
                 writer.writerow(["Timestamp", "Target Email", "Subject", "Message"])
             
-            # Append the actual alert data
             timestamp_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             writer.writerow([timestamp_now, TARGET_EMAIL, subject, message])
             
